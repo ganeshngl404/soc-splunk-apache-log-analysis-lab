@@ -32,6 +32,9 @@ flowchart LR
 | `sample-data/apache_access_sanitized.log` | Safe sample data for reproducing the analysis |
 | `playbooks/apache-web-alert-triage.md` | Step-by-step analyst triage checklist |
 | `evidence/evidence-register.md` | Evidence checklist for screenshots and lab proof |
+| `docs/project-status.md` | Honest status of what is public, private, and sanitized |
+| `docs/interview-walkthrough.md` | Interview-ready explanation of the investigation |
+| `ROADMAP.md` | Next improvements for evidence and demo depth |
 
 ## Key Analyst Outcomes
 
@@ -53,4 +56,8 @@ flowchart LR
 ## Skills Highlighted
 
 `Splunk` · `Apache` · `Ubuntu` · `VirtualBox` · `SIEM triage` · `Log analysis` · `Incident reporting` · `Detection engineering`
+
+## Authenticity Note
+
+This repository is intentionally public-safe. It demonstrates the investigation workflow using sanitized sample data and clearly separates published evidence from private lab artifacts.
 
