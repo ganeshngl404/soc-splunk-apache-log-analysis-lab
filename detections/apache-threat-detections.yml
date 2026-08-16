@@ -1,0 +1,48 @@
+detections:
+  - name: Apache Sensitive Path Probe
+    severity: medium
+    tactic: Reconnaissance
+    description: Detects repeated requests to high-risk or commonly scanned web paths.
+    logic: >
+      Apache access events where uri_path contains .env, wp-admin, phpmyadmin,
+      backup, config, server-status, or shell-like paths.
+    spl: >
+      index=web sourcetype=apache:access
+      | eval uri_lower=lower(uri_path)
+      | search uri_lower IN ("*/.env*","*/wp-admin*","*/phpmyadmin*","*/server-status*","*/backup*","*/config*")
+      | stats count values(status) as statuses by clientip uri_path
+    response:
+      - Confirm whether source IP is trusted.
+      - Check web server for successful 200 responses to sensitive paths.
+      - Block or rate-limit repeat scanning sources.
+
+  - name: Apache HTTP Error Burst
+    severity: medium
+    tactic: Discovery
+    description: Detects a high volume of HTTP 403 or 404 responses from one source.
+    logic: Source IP exceeds failed-request threshold in a short time window.
+    spl: >
+      index=web sourcetype=apache:access status>=400
+      | bin _time span=5m
+      | stats count by _time clientip
+      | where count >= 10
+    response:
+      - Review URI paths requested.
+      - Correlate with WAF, firewall, and endpoint logs.
+      - Escalate if successful access follows enumeration.
+
+  - name: Scanner-Like User Agent
+    severity: low
+    tactic: Reconnaissance
+    description: Finds web requests from command-line or scanner-like user agents.
+    logic: User agent matches automation or scanner keywords.
+    spl: >
+      index=web sourcetype=apache:access
+      | eval ua=lower(http_user_agent)
+      | where match(ua, "curl|python|scanner|nikto|sqlmap|wget|masscan|nmap")
+      | stats count values(uri_path) as paths by clientip http_user_agent
+    response:
+      - Validate if user agent is legitimate monitoring.
+      - Review request paths and status codes.
+      - Add to watchlist if paired with sensitive path probes.
+
